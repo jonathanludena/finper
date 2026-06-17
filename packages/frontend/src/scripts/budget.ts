@@ -1,5 +1,6 @@
 import { api } from '../lib/apiClient.js';
 import type { BudgetData } from '../lib/apiClient.js';
+import { parseAmount, formatAmount, initAmountInput } from './format.js';
 
 const FIELDS = [
   'income',
@@ -21,7 +22,7 @@ function getShockDisplay(): HTMLElement | null {
 }
 
 function computeShock(): number {
-  const vals = FIELDS.map((f) => parseFloat(getInput(f)?.value ?? '0') || 0);
+  const vals = FIELDS.map((f) => parseAmount(getInput(f)?.value ?? ''));
   return vals[0] - vals.slice(1).reduce((a, b) => a + b, 0);
 }
 
@@ -29,36 +30,39 @@ function updateShockDisplay(): void {
   const el = getShockDisplay();
   if (!el) return;
   const shock = computeShock();
-  el.textContent = `$${shock.toLocaleString('es-EC', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-  el.className = shock >= 0 ? 'text-2xl font-bold text-indigo-700' : 'text-2xl font-bold text-red-600';
+  el.textContent = `$${formatAmount(Math.abs(shock))}`;
+  el.className = shock >= 0
+    ? 'text-2xl font-bold text-indigo-700'
+    : 'text-2xl font-bold text-red-600';
 }
 
 export function populateBudgetForm(data: BudgetData): void {
   for (const field of FIELDS) {
     const input = getInput(field);
-    if (input) input.value = String(data[field] ?? 0);
+    if (input) initAmountInput(input, data[field] ?? 0);
   }
   updateShockDisplay();
 }
 
 export function initBudgetForm(): void {
-  // Reactive shock fund calculation on every input change
   for (const field of FIELDS) {
     const input = getInput(field);
     if (input) {
+      // Update shock fund while typing (raw value) and after blur (formatted)
       input.addEventListener('input', updateShockDisplay);
+      input.addEventListener('formatted-value-changed', updateShockDisplay);
+      initAmountInput(input, 0);
     }
   }
 
   const saveBtn = document.getElementById('budget-save-btn');
   const statusEl = document.getElementById('budget-status');
-
   if (!saveBtn || !statusEl) return;
 
   saveBtn.addEventListener('click', async () => {
     const body: Record<string, number> = {};
     for (const field of FIELDS) {
-      body[field] = parseFloat(getInput(field)?.value ?? '0') || 0;
+      body[field] = parseAmount(getInput(field)?.value ?? '');
     }
 
     saveBtn.setAttribute('disabled', 'true');

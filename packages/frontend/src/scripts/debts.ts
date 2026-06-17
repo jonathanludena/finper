@@ -1,5 +1,6 @@
 import { api } from '../lib/apiClient.js';
 import type { DebtData } from '../lib/apiClient.js';
+import { parseAmount, formatAmount, formatPercent, addFormatBehavior } from './format.js';
 
 function confirmDelete(debtName: string): Promise<boolean> {
   return new Promise((resolve) => {
@@ -28,61 +29,76 @@ function buildDebtRow(debt: DebtData): HTMLTableRowElement {
   tr.dataset.id = String(debt.id);
   tr.className = 'border-b border-gray-100 hover:bg-gray-50 transition-colors';
 
-  const cell = (field: keyof Omit<DebtData, 'id' | 'displayOrder'>, type = 'text') => {
-    const td = document.createElement('td');
-    td.className = 'px-4 py-2';
+  const inputClass =
+    'w-full bg-transparent border-b border-transparent hover:border-indigo-300 focus:border-indigo-500 focus:outline-none text-sm py-1 text-gray-700';
+
+  const makeTextInput = (value: string): HTMLInputElement => {
     const input = document.createElement('input');
-    input.type = type;
-    input.value = type === 'number' ? String((debt as Record<string, unknown>)[field]) : String((debt as Record<string, unknown>)[field]);
-    input.className =
-      'w-full bg-transparent border-b border-transparent hover:border-indigo-300 focus:border-indigo-500 focus:outline-none text-sm py-1 text-gray-700';
-    input.dataset.field = field;
-    if (type === 'number') {
-      input.step = '0.01';
-      input.min = '0';
-    }
-    td.appendChild(input);
-    return { td, input };
+    input.type = 'text';
+    input.value = value;
+    input.className = inputClass;
+    return input;
   };
 
-  const nameCell = cell('name');
-  const balanceCell = cell('balance', 'number');
-  const rateCell = cell('annualRate', 'number');
-  const minCell = cell('minimumPayment', 'number');
+  const makeAmountInput = (value: number, type: 'amount' | 'percent' = 'amount'): HTMLInputElement => {
+    const input = document.createElement('input');
+    input.type = 'text';
+    input.inputMode = 'decimal';
+    input.autocomplete = 'off';
+    const format = type === 'percent' ? formatPercent : formatAmount;
+    input.value = value > 0 ? format(value) : '';
+    input.className = inputClass;
+    addFormatBehavior(input, type);
+    return input;
+  };
+
+  const makeTd = (input: HTMLInputElement): HTMLTableCellElement => {
+    const td = document.createElement('td');
+    td.className = 'px-4 py-2';
+    td.appendChild(input);
+    return td;
+  };
+
+  const nameInput = makeTextInput(debt.name);
+  const balanceInput = makeAmountInput(debt.balance, 'amount');
+  const rateInput = makeAmountInput(debt.annualRate, 'percent');
+  const minInput = makeAmountInput(debt.minimumPayment, 'amount');
 
   // Delete button
   const actionTd = document.createElement('td');
   actionTd.className = 'px-4 py-2 text-center';
   const deleteBtn = document.createElement('button');
   deleteBtn.type = 'button';
-  deleteBtn.className =
-    'text-red-500 hover:text-red-700 text-sm font-medium transition-colors';
+  deleteBtn.className = 'text-red-500 hover:text-red-700 text-sm font-medium transition-colors';
   deleteBtn.textContent = 'Eliminar';
   actionTd.appendChild(deleteBtn);
 
-  tr.appendChild(nameCell.td);
-  tr.appendChild(balanceCell.td);
-  tr.appendChild(rateCell.td);
-  tr.appendChild(minCell.td);
+  tr.appendChild(makeTd(nameInput));
+  tr.appendChild(makeTd(balanceInput));
+  tr.appendChild(makeTd(rateInput));
+  tr.appendChild(makeTd(minInput));
   tr.appendChild(actionTd);
 
-  // Auto-save on blur for each editable input
-  const inputs = [nameCell.input, balanceCell.input, rateCell.input, minCell.input];
-  for (const input of inputs) {
-    input.addEventListener('blur', async () => {
-      const updateBody: Partial<Omit<DebtData, 'id'>> = {
-        name: nameCell.input.value.trim() || 'Sin nombre',
-        balance: parseFloat(balanceCell.input.value) || 0,
-        annualRate: parseFloat(rateCell.input.value) || 0,
-        minimumPayment: parseFloat(minCell.input.value) || 0,
-      };
-      try {
-        await api.updateDebt(debt.id, updateBody);
-      } catch {
-        // Silently ignore — user can retry by editing again
-      }
-    });
-  }
+  // Auto-save on blur — wait for format behavior to run first (formatted-value-changed fires after blur)
+  const saveOnChange = async () => {
+    const updateBody: Partial<Omit<DebtData, 'id'>> = {
+      name: nameInput.value.trim() || 'Sin nombre',
+      balance: parseAmount(balanceInput.value),
+      annualRate: parseAmount(rateInput.value),
+      minimumPayment: parseAmount(minInput.value),
+    };
+    try {
+      await api.updateDebt(debt.id, updateBody);
+    } catch {
+      // Silently ignore — user can retry by editing again
+    }
+  };
+
+  nameInput.addEventListener('blur', saveOnChange);
+  // For numeric inputs, save after formatting is applied (event fires after blur)
+  balanceInput.addEventListener('formatted-value-changed', saveOnChange);
+  rateInput.addEventListener('formatted-value-changed', saveOnChange);
+  minInput.addEventListener('formatted-value-changed', saveOnChange);
 
   // Delete
   deleteBtn.addEventListener('click', async () => {
