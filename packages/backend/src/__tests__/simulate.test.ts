@@ -120,7 +120,7 @@ describe('POST /api/simulate', () => {
     expect(body.chartData[0]).toBe(3000); // starts at initial debt
   });
 
-  it('returns 200 with converged:false and warning CAP_REACHED when debt cannot be paid in 120 months', async () => {
+  it('returns 422 with converged:false and warning CAP_REACHED when debt cannot be paid in 120 months', async () => {
     // shockFund = 200 (income 2200 − expenses 2000), minimumPayment = 150 < 200 (passes minimum check)
     // but balance = 500000 at 30% annual → monthly interest ≈ $12500 >> shockFund → never converges
     await app.inject({
