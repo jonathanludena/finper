@@ -120,6 +120,30 @@ describe('POST /api/simulate', () => {
     expect(body.chartData[0]).toBe(3000); // starts at initial debt
   });
 
+  it('returns 200 with converged:false and warning CAP_REACHED when debt cannot be paid in 120 months', async () => {
+    // shockFund = 200 (income 2200 − expenses 2000), minimumPayment = 150 < 200 (passes minimum check)
+    // but balance = 500000 at 30% annual → monthly interest ≈ $12500 >> shockFund → never converges
+    await app.inject({
+      method: 'PUT',
+      url: '/api/budget',
+      payload: { income: 2200, expenseSri: 400, expenseInsurance: 200, expenseHousing: 800, expenseLiving: 400, expenseEmergency: 200 },
+    });
+    await addDebt(app, { balance: 500000, annualRate: 30, minimumPayment: 150 });
+
+    const res = await app.inject({
+      method: 'POST',
+      url: '/api/simulate',
+      payload: { strategy: 'snowball' },
+    });
+    expect(res.statusCode).toBe(200);
+    const body = res.json();
+    expect(body.converged).toBe(false);
+    expect(body.warning).toBe('CAP_REACHED');
+    expect(body.monthsToFreedom).toBe(120);
+    expect(Array.isArray(body.months)).toBe(true);
+    expect(body.months.length).toBe(120);
+  });
+
   it('persists simulation result and month rows', async () => {
     await seedBudget(app, 2000);
     await addDebt(app, { balance: 1000, annualRate: 10, minimumPayment: 50 });

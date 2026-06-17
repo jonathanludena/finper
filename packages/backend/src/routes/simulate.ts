@@ -71,7 +71,7 @@ export async function simulateRoutes(fastify: FastifyInstance): Promise<void> {
       });
 
       // Handle domain errors
-      if (!output.converged || 'reason' in output) {
+      if ('reason' in output) {
         const err = output as SimulationError;
         if (err.reason === 'insufficient_shock_fund') {
           return reply.status(422).send({
@@ -89,8 +89,49 @@ export async function simulateRoutes(fastify: FastifyInstance): Promise<void> {
             message: err.message,
           });
         }
-        // cap_reached: partial result with converged:false
-        // We still persist and return
+        if (err.reason === 'cap_reached') {
+          // Persist partial result so the user can see progress up to month 120
+          const partial = err.partialMonths ?? [];
+          const totalInitialDebt = partial[0]
+            ? partial[0].remainingBalance + partial[0].totalPaid
+            : 0;
+          const totalInterest = 0;
+          const insertedPartial = await fastify.db
+            .insert(simulationResult)
+            .values({
+              strategy,
+              monthsToFreedom: partial.length,
+              totalInitialDebt,
+              totalInterest,
+              converged: false,
+              createdAt: new Date().toISOString(),
+            })
+            .returning();
+          const savedPartial = insertedPartial[0];
+          if (partial.length > 0) {
+            await fastify.db.insert(simulationMonth).values(
+              partial.map((m) => ({
+                simulationResultId: savedPartial.id,
+                monthNumber: m.monthNumber,
+                actionLabel: m.actionLabel,
+                totalPaid: m.totalPaid,
+                remainingBalance: m.remainingBalance,
+              })),
+            );
+          }
+          return reply.send({
+            id: savedPartial.id,
+            strategy,
+            converged: false,
+            monthsToFreedom: partial.length,
+            totalInitialDebt,
+            totalInterest,
+            months: partial,
+            chartData: [totalInitialDebt, ...partial.map((m) => m.remainingBalance)],
+            warning: 'CAP_REACHED',
+            message: err.message,
+          });
+        }
       }
 
       const result = output as SimulationResult;
