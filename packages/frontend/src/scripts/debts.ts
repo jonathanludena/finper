@@ -140,7 +140,7 @@ export function initDebtTable(): void {
     addBtn.setAttribute('disabled', 'true');
     try {
       const debt = await api.createDebt({
-        name: 'Nueva tarjeta',
+        name: 'Nueva deuda',
         balance: 0,
         annualRate: 0,
         minimumPayment: 0,
