@@ -34,21 +34,22 @@ import '../styles/global.css';
     </header>
 
     <!-- Main content -->
-    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-      <div class="lg:grid lg:grid-cols-3 lg:gap-8 space-y-6 lg:space-y-0">
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
 
-        <!-- Left column: Budget form -->
+      <!-- Top section: budget + debts/simulator -->
+      <div class="lg:grid lg:grid-cols-3 lg:gap-8 space-y-6 lg:space-y-0">
         <div class="lg:col-span-1">
           <BudgetForm />
         </div>
-
-        <!-- Right column: Debts + Simulator + Results -->
         <div class="lg:col-span-2 space-y-6">
           <DebtTable />
           <SimulatorControls />
-          <ResultsPanel />
         </div>
       </div>
+
+      <!-- Results panel: full width -->
+      <ResultsPanel />
+
     </main>
 
     <!-- Footer -->
