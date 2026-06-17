@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Planificador Financiero - Ecuador 2026</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js for visualization -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800 min-h-screen">
+
+    <!-- Header -->
+    <header class="bg-gradient-to-r from-blue-700 to-indigo-800 text-white py-6 shadow-md">
+        <div class="max-w-6xl mx-auto px-4 flex flex-col md:flex-row justify-between items-center gap-4">
+            <div>
+                <h1 class="text-2xl md:text-3xl font-bold">Plan de Libertad Financiera</h1>
+                <p class="text-blue-100 text-sm mt-1">Simulador de Presupuesto y Amortización de Deudas para Ecuador</p>
+            </div>
+            <div class="bg-white/10 px-4 py-2 rounded-lg text-sm backdrop-blur-sm border border-white/10">
+                <span class="font-semibold">Ingreso del Exterior:</span> $3,333.00 / mes
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-4 py-8">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            
+            <!-- COLUMNA IZQUIERDA: PRESUPUESTO -->
+            <div class="lg:col-span-1 space-y-6">
+                <div class="bg-white rounded-xl p-6 shadow-sm border border-gray-100">
+                    <h2 class="text-lg font-bold text-gray-900 border-b pb-3 mb-4 flex items-center gap-2">
+                        <svg class="w-5 h-5 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        1. Presupuesto Mensual
+                    </h2>
+                    
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">Ingreso Mensual ($)</label>
+                            <input type="number" id="input-ingreso" value="3333" class="w-full bg-gray-50 border border-gray-300 rounded-lg px-3 py-2 text-gray-900 font-semibold focus:ring-2 focus:ring-indigo-500 focus:outline-none" oninput="recalcularPresupuesto()">
+                        </div>
+                        
+                        <div class="border-t pt-3 mt-3">
+                            <span class="text-xs font-bold text-gray-400 uppercase tracking-wider block mb-2">Gastos Prioritarios</span>
+                            <div class="space-y-3">
+                                <div>
+                                    <div class="flex justify-between text-sm mb-1">
+                                        <label class="text-gray-600">Impuestos (Provisión SRI)</label>
+                                        <span class="text-gray-400 font-medium">$</span>
+                                    </div>
+                                    <input type="number" id="gasto-sri" value="150" class="w-full bg-white border border-gray-200 rounded-lg px-3 py-1.5 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none" oninput="recalcularPresupuesto()">
+                                </div>
+                                <div>
+                                    <div class="flex justify-between text-sm mb-1">
+                                        <label class="text-gray-600">IESS Voluntario + Seguro</label>
+                                        <span class="text-gray-400 font-medium">$</span>
+                                    </div>
+                                    <input type="number" id="gasto-seguros" value="300" class="w-full bg-white border border-gray-200 rounded-lg px-3 py-1.5 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none" oninput="recalcularPresupuesto()">
+                                </div>
+                                <div>
+                                    <div class="flex justify-between text-sm mb-1">
+                                        <label class="text-gray-600">Casa Propia (Alícuota/Servicios)</label>
+                                        <span class="text-gray-400 font-medium">$</span>
+                                    </div>
+                                    <input type="number" id="gasto-casa" value="100" class="w-full bg-white border border-gray-200 rounded-lg px-3 py-1.5 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none" oninput="recalcularPresupuesto()">
+                                </div>
+                                <div>
+                                    <div class="flex justify-between text-sm mb-1">
+                                        <label class="text-gray-600">Gastos de Vida (Comida/Hijos/Tps)</label>
+                                        <span class="text-gray-400 font-medium">$</span>
+                                    </div>
+                                    <input type="number" id="gasto-vida" value="650" class="w-full bg-white border border-gray-200 rounded-lg px-3 py-1.5 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none" oninput="recalcularPresupuesto()">
+                                </div>
+                                <div>
+                                    <div class="flex justify-between text-sm mb-1">
+                                        <label class="text-gray-600">Fondo Emergencias</label>
+                                        <span class="text-gray-400 font-medium">$</span>
+                                    </div>
+                                    <input type="number" id="gasto-emergencia" value="133" class="w-full bg-white border border-gray-200 rounded-lg px-3 py-1.5 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none" oninput="recalcularPresupuesto()">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- RESULTADO: FONDO PARA DEUDAS -->
+                        <div class="bg-indigo-50 rounded-lg p-4 border border-indigo-100 mt-4">
+                            <span class="text-xs font-semibold text-indigo-800 uppercase tracking-wider block">Fondo de Choque Mensual (Para Deudas)</span>
+                            <div class="text-2xl font-bold text-indigo-900 mt-1" id="monto-choque">$2,000.00</div>
+                            <p class="text-[11px] text-indigo-700 mt-1">Este es el motor de tu libertad financiera. Todo este dinero irá directo a amortizar tarjetas.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- COLUMNA DERECHA: REGISTRO DE DEUDAS Y SIMULADOR -->
+            <div class="lg:col-span-2 space-y-6">
+                <!-- REGISTRO DE DEUDAS -->
+                <div class="bg-white rounded-xl p-6 shadow-sm border border-gray-100">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between border-b pb-3 mb-4 gap-2">
+                        <h2 class="text-lg font-bold text-gray-900 flex items-center gap-2">
+                            <svg class="w-5 h-5 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"></path></svg>
+                            2. Tus Tarjetas de Crédito / Deudas
+                        </h2>
+                        <button onclick="agregarFilaDeuda()" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition flex items-center gap-1 self-start sm:self-auto">
+                            + Agregar Tarjeta
+                        </button>
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="border-b border-gray-100 text-xs font-semibold text-gray-400 uppercase tracking-wider">
+                                    <th class="py-2 pr-2">Nombre de Tarjeta</th>
+                                    <th class="py-2 px-2 w-32">Saldo Pendiente ($)</th>
+                                    <th class="py-2 px-2 w-24">Tasa Anual %</th>
+                                    <th class="py-2 px-2 w-32">Pago Mínimo ($)</th>
+                                    <th class="py-2 pl-2 w-12 text-center">Acción</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tabla-deudas">
+                                <!-- Filas por defecto -->
+                                <tr class="border-b border-gray-100 fila-deuda">
+                                    <td class="py-3 pr-2"><input type="text" class="input-nombre w-full bg-transparent border-b border-transparent hover:border-gray-200 focus:border-indigo-500 py-1 px-1 focus:outline-none text-sm font-medium" value="Diners Club"></td>
+                                    <td class="py-3 px-2"><input type="number" class="input-saldo w-full bg-transparent border-b border-transparent hover:border-gray-200 focus:border-indigo-500 py-1 px-1 focus:outline-none text-sm" value="5000"></td>
+                                    <td class="py-3 px-2"><input type="number" class="input-tasa w-full bg-transparent border-b border-transparent hover:border-gray-200 focus:border-indigo-500 py-1 px-1 focus:outline-none text-sm" value="15.6"></td>
+                                    <td class="py-3 px-2"><input type="number" class="input-minimo w-full bg-transparent border-b border-transparent hover:border-gray-200 focus:border-indigo-500 py-1 px-1 focus:outline-none text-sm" value="250"></td>
+                                    <td class="py-3 pl-2 text-center"><button onclick="eliminarFila(this)" class="text-red-400 hover:text-red-600 text-sm">✕</button></td>
+                                </tr>
+                                <tr class="border-b border-gray-100 fila-deuda">
+                                    <td class="py-3 pr-2"><input type="text" class="input-nombre w-full bg-transparent border-b border-transparent hover:border-gray-200 focus:border-indigo-500 py-1 px-1 focus:outline-none text-sm font-medium" value="Visa Banco Pichincha"></td>
+                                    <td class="py-3 px-2"><input type="number" class="input-saldo w-full bg-transparent border-b border-transparent hover:border-gray-200 focus:border-indigo-500 py-1 px-1 focus:outline-none text-sm" value="8500"></td>
+                                    <td class="py-3 px-2"><input type="number" class="input-tasa w-full bg-transparent border-b border-transparent hover:border-gray-200 focus:border-indigo-500 py-1 px-1 focus:outline-none text-sm" value="15.6"></td>
+                                    <td class="py-3 px-2"><input type="number" class="input-minimo w-full bg-transparent border-b border-transparent hover:border-gray-200 focus:border-indigo-500 py-1 px-1 focus:outline-none text-sm" value="425"></td>
+                                    <td class="py-3 pl-2 text-center"><button onclick="eliminarFila(this)" class="text-red-400 hover:text-red-600 text-sm">✕</button></td>
+                                </tr>
+                                <tr class="border-b border-gray-100 fila-deuda">
+                                    <td class="py-3 pr-2"><input type="text" class="input-nombre w-full bg-transparent border-b border-transparent hover:border-gray-200 focus:border-indigo-500 py-1 px-1 focus:outline-none text-sm font-medium" value="Mastercard Banco Guayaquil"></td>
+                                    <td class="py-3 px-2"><input type="number" class="input-saldo w-full bg-transparent border-b border-transparent hover:border-gray-200 focus:border-indigo-500 py-1 px-1 focus:outline-none text-sm" value="3200"></td>
+                                    <td class="py-3 px-2"><input type="number" class="input-tasa w-full bg-transparent border-b border-transparent hover:border-gray-200 focus:border-indigo-500 py-1 px-1 focus:outline-none text-sm" value="15.6"></td>
+                                    <td class="py-3 px-2"><input type="number" class="input-minimo w-full bg-transparent border-b border-transparent hover:border-gray-200 focus:border-indigo-500 py-1 px-1 focus:outline-none text-sm" value="160"></td>
+                                    <td class="py-3 pl-2 text-center"><button onclick="eliminarFila(this)" class="text-red-400 hover:text-red-600 text-sm">✕</button></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- ESTRATEGIA Y ACCIÓN -->
+                    <div class="mt-6 flex flex-col sm:flex-row justify-between items-center gap-4 bg-gray-50 p-4 rounded-xl border border-gray-100">
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-500 uppercase mb-1">Estrategia de Pago</label>
+                            <select id="estrategia" class="bg-white border border-gray-200 rounded-lg px-3 py-1.5 text-sm font-medium focus:ring-2 focus:ring-indigo-500 focus:outline-none" onchange="calcularSimulacion()">
+                                <option value="bola-nieve">Bola de Nieve (Pagar saldo más bajo primero)</option>
+                                <option value="avalancha">Avalancha (Pagar interés más alto primero)</option>
+                            </select>
+                        </div>
+                        <button onclick="calcularSimulacion()" class="w-full sm:w-auto bg-green-600 hover:bg-green-700 text-white font-bold px-6 py-2.5 rounded-lg transition shadow-sm shadow-green-200 flex items-center justify-center gap-2">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path></svg>
+                            Calcular Plan de Amortización
+                        </button>
+                    </div>
+                </div>
+
+                <!-- RESULTADOS DEL CÁLCULO -->
+                <div id="seccion-resultados" class="bg-white rounded-xl p-6 shadow-sm border border-gray-100 hidden">
+                    <h2 class="text-lg font-bold text-gray-900 border-b pb-3 mb-4 flex items-center gap-2">
+                        <svg class="w-5 h-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
+                        3. Resultados del Simulador
+                    </h2>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+                        <div class="bg-blue-50 border border-blue-100 p-4 rounded-xl">
+                            <span class="text-xs font-semibold text-blue-700 uppercase">Tiempo para estar Libre</span>
+                            <div class="text-2xl font-bold text-blue-900 mt-1" id="res-meses">9 meses</div>
+                        </div>
+                        <div class="bg-red-50 border border-red-100 p-4 rounded-xl">
+                            <span class="text-xs font-semibold text-red-700 uppercase">Total Deuda Inicial</span>
+                            <div class="text-2xl font-bold text-red-900 mt-1" id="res-total-deuda">$16,700</div>
+                        </div>
+                        <div class="bg-amber-50 border border-amber-100 p-4 rounded-xl">
+                            <span class="text-xs font-semibold text-amber-700 uppercase">Intereses Estimados</span>
+                            <div class="text-2xl font-bold text-amber-900 mt-1" id="res-interes">$1,120</div>
+                        </div>
+                    </div>
+
+                    <!-- Gráfico de reducción -->
+                    <div class="mb-6 h-64 w-full">
+                        <canvas id="debtChart"></canvas>
+                    </div>
+
+                    <!-- Tabla del plan mensual paso a paso -->
+                    <h3 class="font-bold text-gray-800 text-sm mb-3">Cronograma de Pagos Sugeridos</h3>
+                    <div class="overflow-x-auto border border-gray-150 rounded-lg">
+                        <table class="w-full text-left border-collapse text-xs">
+                            <thead>
+                                <tr class="bg-gray-50 border-b border-gray-150 font-bold text-gray-500 uppercase tracking-wider">
+                                    <th class="py-2.5 px-3">Mes</th>
+                                    <th class="py-2.5 px-3">Acción Clave de Pago</th>
+                                    <th class="py-2.5 px-3">Monto Total Pagado</th>
+                                    <th class="py-2.5 px-3 text-right">Saldo Restante total</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tabla-cronograma">
+                                <!-- Llenado dinámico -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <footer class="bg-gray-900 text-gray-400 py-8 mt-12 border-t border-gray-800 text-xs">
+        <div class="max-w-6xl mx-auto px-4 text-center space-y-2">
+            <p>Este archivo es una herramienta local e interactiva. Ninguno de tus datos financieros es enviado fuera de tu navegador.</p>
+            <p>© 2026 - Guía de Libertad Financiera Ecuador. Diseñado para optimizar ingresos del exterior.</p>
+        </div>
+    </footer>
+
+    <!-- Script de lógica -->
+    <script>
+        let myChart = null;
+
+        function recalcularPresupuesto() {
+            const ingreso = parseFloat(document.getElementById('input-ingreso').value) || 0;
+            const sri = parseFloat(document.getElementById('gasto-sri').value) || 0;
+            const seguros = parseFloat(document.getElementById('gasto-seguros').value) || 0;
+            const casa = parseFloat(document.getElementById('gasto-casa').value) || 0;
+            const vida = parseFloat(document.getElementById('gasto-vida').value) || 0;
+            const emergencia = parseFloat(document.getElementById('gasto-emergencia').value) || 0;
+
+            const fondoChoque = ingreso - (sri + seguros + casa + vida + emergencia);
+            
+            document.getElementById('monto-choque').innerText = `$${fondoChoque.toLocaleString('es-EC', {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+            return fondoChoque;
+        }
+
+        function agregarFilaDeuda() {
+            const tbody = document.getElementById('tabla-deudas');
+            const tr = document.createElement('tr');
+            tr.className = "border-b border-gray-100 fila-deuda";
+            tr.innerHTML = `
+                <td class="py-3 pr-2"><input type="text" class="input-nombre w-full bg-transparent border-b border-transparent hover:border-gray-200 focus:border-indigo-500 py-1 px-1 focus:outline-none text-sm font-medium" value="Nueva Tarjeta"></td>
+                <td class="py-3 px-2"><input type="number" class="input-saldo w-full bg-transparent border-b border-transparent hover:border-gray-200 focus:border-indigo-500 py-1 px-1 focus:outline-none text-sm" value="1000"></td>
+                <td class="py-3 px-2"><input type="number" class="input-tasa w-full bg-transparent border-b border-transparent hover:border-gray-200 focus:border-indigo-500 py-1 px-1 focus:outline-none text-sm" value="15.6"></td>
+                <td class="py-3 px-2"><input type="number" class="input-minimo w-full bg-transparent border-b border-transparent hover:border-gray-200 focus:border-indigo-500 py-1 px-1 focus:outline-none text-sm" value="50"></td>
+                <td class="py-3 pl-2 text-center"><button onclick="eliminarFila(this)" class="text-red-400 hover:text-red-600 text-sm">✕</button></td>
+            `;
+            tbody.appendChild(tr);
+        }
+
+        function eliminarFila(boton) {
+            boton.closest('tr').remove();
+        }
+
+        function obtenerDeudas() {
+            const filas = document.querySelectorAll('.fila-deuda');
+            const deudas = [];
+            filas.forEach(f => {
+                const nombre = f.querySelector('.input-nombre').value;
+                const saldo = parseFloat(f.querySelector('.input-saldo').value) || 0;
+                const tasa = parseFloat(f.querySelector('.input-tasa').value) || 0;
+                const minimo = parseFloat(f.querySelector('.input-minimo').value) || 0;
+                if (saldo > 0) {
+                    deudas.push({ nombre, saldoInicial: saldo, saldo: saldo, tasa: tasa / 100, minimo, interesPagadoTotal: 0 });
+                }
+            });
+            return deudas;
+        }
+
+        function calcularSimulacion() {
+            const deudasOriginales = obtenerDeudas();
+            if (deudasOriginales.length === 0) {
+                alert("Por favor, ingresa al menos una tarjeta con saldo pendiente para realizar el ejercicio.");
+                return;
+            }
+
+            const fondoChoque = recalcularPresupuesto();
+            if (fondoChoque <= 0) {
+                alert("Tu fondo de choque mensual debe ser mayor a cero. Ajusta tus ingresos o reduce tus gastos mensuales.");
+                return;
+            }
+
+            const estrategia = document.getElementById('estrategia').value;
+            let deudas = JSON.parse(JSON.stringify(deudasOriginales)); // Clonar para manipular
+
+            let saldoTotalInicial = deudas.reduce((acc, d) => acc + d.saldo, 0);
+            let totalInteresPagado = 0;
+            
+            let cronograma = [];
+            let historialSaldos = [saldoTotalInicial];
+            let mesesLabels = ["Inicio"];
+            
+            let mes = 1;
+            let limiteMeses = 120; // Límite de seguridad de 10 años
+
+            while (deudas.some(d => d.saldo > 0) && mes <= limiteMeses) {
+                // Ordenar según estrategia
+                if (estrategia === 'bola-nieve') {
+                    // Bola de Nieve: De menor saldo a mayor saldo
+                    deudas.sort((a, b) => {
+                        if (a.saldo <= 0) return 1;
+                        if (b.saldo <= 0) return -1;
+                        return a.saldo - b.saldo;
+                    });
+                } else {
+                    // Avalancha: De mayor tasa de interés a menor
+                    deudas.sort((a, b) => {
+                        if (a.saldo <= 0) return 1;
+                        if (b.saldo <= 0) return -1;
+                        return b.tasa - a.tasa;
+                    });
+                }
+
+                let dineroDisponible = fondoChoque;
+                let pagosDelMes = [];
+
+                // 1. Cobrar interés y pagar mínimos obligatorios
+                let sumaMinimos = 0;
+                deudas.forEach(d => {
+                    if (d.saldo > 0) {
+                        // Calcular interés mensual
+                        let interesMes = d.saldo * (d.tasa / 12);
+                        d.saldo += interesMes;
+                        d.interesPagadoTotal += interesMes;
+                        totalInteresPagado += interesMes;
+
+                        // Determinar el mínimo real (no puede ser mayor al saldo actual)
+                        let pagoMinimo = Math.min(d.minimo, d.saldo);
+                        sumaMinimos += pagoMinimo;
+                    }
+                });
+
+                if (sumaMinimos > dineroDisponible) {
+                    alert(`Alerta: La suma de tus pagos mínimos mensuales ($${sumaMinimos.toFixed(2)}) supera tu fondo de choque disponible ($${dineroDisponible.toFixed(2)}). Considera reducir deudas refinanciando o reduciendo gastos fijos.`);
+                    return;
+                }
+
+                // Aplicar pagos mínimos
+                deudas.forEach(d => {
+                    if (d.saldo > 0) {
+                        let pagoMinimo = Math.min(d.minimo, d.saldo);
+                        d.saldo -= pagoMinimo;
+                        dineroDisponible -= pagoMinimo;
+                        pagosDelMes.push({ nombre: d.nombre, monto: pagoMinimo, tipo: 'Mínimo' });
+                    }
+                });
+
+                // 2. Aplicar el excedente "Bola de nieve" al objetivo principal del mes
+                if (dineroDisponible > 0) {
+                    // Encontrar la primera deuda activa (según el ordenamiento previo)
+                    let objetivo = deudas.find(d => d.saldo > 0);
+                    if (objetivo) {
+                        let pagoExtra = Math.min(dineroDisponible, objetivo.saldo);
+                        objetivo.saldo -= pagoExtra;
+                        dineroDisponible -= pagoExtra;
+                        
+                        // Buscar si ya había un registro de pago para consolidarlo o añadirlo
+                        let pagoExistente = pagosDelMes.find(p => p.nombre === objetivo.nombre);
+                        if (pagoExistente) {
+                            pagoExistente.monto += pagoExtra;
+                            pagoExistente.tipo = 'PAGADA / ABONO';
+                        } else {
+                            pagosDelMes.push({ nombre: objetivo.nombre, monto: pagoExtra, tipo: 'Abono Extra' });
+                        }
+                    }
+                }
+
+                // Generar reporte del mes
+                let saldoMesTotal = deudas.reduce((acc, d) => acc + d.saldo, 0);
+                historialSaldos.push(saldoMesTotal);
+                mesesLabels.push(`Mes ${mes}`);
+
+                // Crear descripción de la acción del mes
+                let accionesTexto = pagosDelMes
+                    .filter(p => p.monto > 0)
+                    .map(p => `Pagar $${p.monto.toFixed(0)} a <strong>${p.nombre}</strong>`)
+                    .join(", ");
+
+                cronograma.push({
+                    mes: `Mes ${mes}`,
+                    accion: accionesTexto,
+                    totalPagado: fondoChoque - dineroDisponible,
+                    saldoRestante: saldoMesTotal
+                });
+
+                mes++;
+            }
+
+            mostrarResultados(mes - 1, saldoTotalInicial, totalInteresPagado, cronograma, mesesLabels, historialSaldos);
+        }
+
+        function mostrarResultados(meses, totalInicial, totalInteres, cronograma, chartLabels, chartData) {
+            document.getElementById('seccion-resultados').classList.remove('hidden');
+            
+            document.getElementById('res-meses').innerText = `${meses} meses`;
+            document.getElementById('res-total-deuda').innerText = `$${totalInicial.toLocaleString('es-EC', {maximumFractionDigits: 0})}`;
+            document.getElementById('res-interes').innerText = `$${totalInteres.toLocaleString('es-EC', {maximumFractionDigits: 0})}`;
+
+            // Llenar tabla cronograma
+            const tbody = document.getElementById('tabla-cronograma');
+            tbody.innerHTML = '';
+            cronograma.forEach(c => {
+                const tr = document.createElement('tr');
+                tr.className = "border-b border-gray-150 hover:bg-gray-50";
+                tr.innerHTML = `
+                    <td class="py-3 px-3 font-semibold text-gray-700">${c.mes}</td>
+                    <td class="py-3 px-3 text-gray-600">${c.accion}</td>
+                    <td class="py-3 px-3 font-medium text-gray-900">$${c.totalPagado.toLocaleString('es-EC', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>
+                    <td class="py-3 px-3 text-right font-bold text-indigo-600">$${c.saldoRestante.toLocaleString('es-EC', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            // Dibujar gráfico
+            dibujarGrafico(chartLabels, chartData);
+        }
+
+        function dibujarGrafico(labels, data) {
+            const ctx = document.getElementById('debtChart').getContext('2d');
+            
+            if (myChart) {
+                myChart.destroy();
+            }
+
+            myChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Evolución del Saldo de Deuda ($)',
+                        data: data,
+                        borderColor: 'rgb(79, 70, 229)',
+                        backgroundColor: 'rgba(79, 70, 229, 0.1)',
+                        fill: true,
+                        tension: 0.3,
+                        borderWidth: 3,
+                        pointBackgroundColor: 'rgb(79, 70, 229)',
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: function(value) {
+                                    return '$' + value;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Inicializar el valor del fondo de choque al arrancar
+        window.onload = function() {
+            recalcularPresupuesto();
+        };
+    </script>
+</body>
+</html>
