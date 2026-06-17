@@ -119,7 +119,7 @@ export async function simulateRoutes(fastify: FastifyInstance): Promise<void> {
               })),
             );
           }
-          return reply.send({
+          return reply.status(422).send({
             id: savedPartial.id,
             strategy,
             converged: false,

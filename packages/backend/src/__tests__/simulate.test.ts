@@ -135,7 +135,7 @@ describe('POST /api/simulate', () => {
       url: '/api/simulate',
       payload: { strategy: 'snowball' },
     });
-    expect(res.statusCode).toBe(200);
+    expect(res.statusCode).toBe(422);
     const body = res.json();
     expect(body.converged).toBe(false);
     expect(body.warning).toBe('CAP_REACHED');

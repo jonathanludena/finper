@@ -61,6 +61,25 @@ export function initSimulator(): void {
       showResults(data);
     } catch (err) {
       const e = err as ApiErrorData;
+
+      // cap_reached: show partial results with a warning banner
+      if (e.warning === 'CAP_REACHED' && e.months && e.chartData) {
+        showResults({
+          id: e.id ?? 0,
+          strategy: e.strategy ?? strategy,
+          converged: false,
+          monthsToFreedom: e.monthsToFreedom ?? 120,
+          totalInitialDebt: e.totalInitialDebt ?? 0,
+          totalInterest: e.totalInterest ?? 0,
+          months: e.months,
+          chartData: e.chartData,
+        });
+        errorEl.textContent =
+          'Tu deuda no converge en 120 meses con el plan actual. Se muestran los primeros 120 meses de progreso.';
+        errorEl.classList.remove('hidden');
+        return;
+      }
+
       let msg = 'Ocurrió un error al calcular. Intente de nuevo.';
       if (e.error === 'INSUFFICIENT_SHOCK_FUND') {
         const req = e.required_minimum != null ? fmt(e.required_minimum) : '—';

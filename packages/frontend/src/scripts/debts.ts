@@ -1,6 +1,28 @@
 import { api } from '../lib/apiClient.js';
 import type { DebtData } from '../lib/apiClient.js';
 
+function confirmDelete(debtName: string): Promise<boolean> {
+  return new Promise((resolve) => {
+    const modal = document.getElementById('delete-modal');
+    const msg = document.getElementById('delete-modal-msg');
+    const confirmBtn = document.getElementById('delete-modal-confirm');
+    const cancelBtn = document.getElementById('delete-modal-cancel');
+    if (!modal || !confirmBtn || !cancelBtn) { resolve(false); return; }
+
+    if (msg) msg.textContent = `¿Eliminar "${debtName}"? Esta acción no se puede deshacer.`;
+    modal.classList.remove('hidden');
+
+    const cleanup = () => modal.classList.add('hidden');
+    const onConfirm = () => { cleanup(); resolve(true); };
+    const onCancel = () => { cleanup(); resolve(false); };
+    const onBackdrop = (e: MouseEvent) => { if (e.target === modal) onCancel(); };
+
+    confirmBtn.addEventListener('click', onConfirm, { once: true });
+    cancelBtn.addEventListener('click', onCancel, { once: true });
+    modal.addEventListener('click', onBackdrop, { once: true });
+  });
+}
+
 function buildDebtRow(debt: DebtData): HTMLTableRowElement {
   const tr = document.createElement('tr');
   tr.dataset.id = String(debt.id);
@@ -64,7 +86,8 @@ function buildDebtRow(debt: DebtData): HTMLTableRowElement {
 
   // Delete
   deleteBtn.addEventListener('click', async () => {
-    if (!confirm(`¿Eliminar deuda "${debt.name}"?`)) return;
+    const confirmed = await confirmDelete(debt.name);
+    if (!confirmed) return;
     try {
       await api.deleteDebt(debt.id);
       tr.remove();

@@ -44,10 +44,19 @@ export interface SimulationData {
 
 export interface ApiErrorData {
   converged?: boolean;
-  error: string;
+  error?: string;
+  warning?: string;
   message?: string;
   required_minimum?: number;
   available?: number;
+  // Present when warning === 'CAP_REACHED' — partial simulation data
+  id?: number;
+  strategy?: string;
+  monthsToFreedom?: number;
+  totalInitialDebt?: number;
+  totalInterest?: number;
+  months?: SimulationMonth[];
+  chartData?: number[];
 }
 
 // ---- Typed fetch helpers ----
