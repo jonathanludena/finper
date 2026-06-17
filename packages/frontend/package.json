@@ -10,7 +10,7 @@
   },
   "dependencies": {
     "@astrojs/tailwind": "^5.1.4",
-    "@finper/shared": "*",
+    "@finper/shared": "workspace:*",
     "astro": "^5.2.4",
     "chart.js": "^4.4.7",
     "flowbite": "^2.5.2",

@@ -6,9 +6,9 @@
     "packages/*"
   ],
   "scripts": {
-    "dev": "concurrently -n fe,be \"npm -w packages/frontend run dev\" \"npm -w packages/backend run dev\"",
-    "build": "npm -w packages/shared run build && npm -w packages/backend run build && npm -w packages/frontend run build",
-    "test": "npm -w packages/shared run test && npm -w packages/backend run test"
+    "dev": "pnpm --filter @finper/shared build && concurrently -n fe,be \"pnpm --filter @finper/frontend dev\" \"pnpm --filter @finper/backend dev\"",
+    "build": "pnpm --filter @finper/shared build && pnpm --filter @finper/backend build && pnpm --filter @finper/frontend build",
+    "test": "pnpm --filter @finper/shared test && pnpm --filter @finper/backend test"
   },
   "devDependencies": {
     "concurrently": "^9.1.2"
