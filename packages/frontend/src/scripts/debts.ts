@@ -47,7 +47,7 @@ function buildDebtRow(debt: DebtData): HTMLTableRowElement {
     input.autocomplete = 'off';
     const format = type === 'percent' ? formatPercent : formatAmount;
     input.value = value > 0 ? format(value) : '';
-    input.className = inputClass;
+    input.className = inputClass + ' text-right';
     addFormatBehavior(input, type);
     return input;
   };
