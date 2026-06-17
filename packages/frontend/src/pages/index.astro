@@ -63,17 +63,16 @@ import '../styles/global.css';
 
 <script>
   // Dynamic imports to keep the initial bundle light
-  import { populateBudgetForm, initBudgetForm } from '../scripts/budget.js';
+  import { populateBudgetForm, initBudgetForm, initPlanStartDate } from '../scripts/budget.js';
   import { populateDebtTable, initDebtTable } from '../scripts/debts.js';
-  import { initSimulator, loadLatestSimulation } from '../scripts/simulate.js';
+  import { initSimulator, loadLatestSimulation, setPlanStartDate } from '../scripts/simulate.js';
 
   async function init() {
-    // Wire up interactive controls first so handlers are ready
     initBudgetForm();
     initDebtTable();
     initSimulator();
+    initPlanStartDate(setPlanStartDate);
 
-    // Fetch initial data in parallel
     const [budgetRes] = await Promise.allSettled([
       fetch('http://localhost:3000/api/budget').then((r) => r.json()),
       loadLatestSimulation(),
@@ -82,6 +81,9 @@ import '../styles/global.css';
     if (budgetRes.status === 'fulfilled' && budgetRes.value) {
       populateBudgetForm(budgetRes.value);
       populateDebtTable(budgetRes.value.debts ?? []);
+      if (budgetRes.value.planStartDate) {
+        setPlanStartDate(budgetRes.value.planStartDate);
+      }
     }
   }
 

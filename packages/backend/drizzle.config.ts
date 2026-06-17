@@ -3,7 +3,6 @@ import 'dotenv/config';
 
 export default {
   dialect: 'turso',
-  driver: '@libsql/client',
   schema: './src/db/schema.ts',
   out: './migrations',
   dbCredentials: {

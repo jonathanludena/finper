@@ -12,6 +12,7 @@ export const budgetConfig = sqliteTable('budget_config', {
   expenseHousing: real('expense_housing').notNull().default(0),
   expenseLiving: real('expense_living').notNull().default(0),
   expenseEmergency: real('expense_emergency').notNull().default(0),
+  planStartDate: text('plan_start_date'),
   updatedAt: text('updated_at').notNull(),
 });
 

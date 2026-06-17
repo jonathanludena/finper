@@ -41,7 +41,32 @@ export function populateBudgetForm(data: BudgetData): void {
     const input = getInput(field);
     if (input) initAmountInput(input, data[field] ?? 0);
   }
+  const startInput = document.getElementById('plan-start-date') as HTMLInputElement | null;
+  if (startInput && data.planStartDate) startInput.value = data.planStartDate;
   updateShockDisplay();
+}
+
+/** Wire the plan start date input. onDateChange is called on every confirmed change. */
+export function initPlanStartDate(onDateChange: (date: string) => void): void {
+  const input = document.getElementById('plan-start-date') as HTMLInputElement | null;
+  if (!input) return;
+
+  // Seed with current month if nothing was loaded from the DB
+  if (!input.value) {
+    const now = new Date();
+    input.value = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+    api.updateBudget({ planStartDate: input.value }).catch(() => {});
+    onDateChange(input.value);
+  }
+
+  input.addEventListener('change', async () => {
+    try {
+      await api.updateBudget({ planStartDate: input.value });
+      onDateChange(input.value);
+    } catch {
+      // ignore
+    }
+  });
 }
 
 export function initBudgetForm(): void {

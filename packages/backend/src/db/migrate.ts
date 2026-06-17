@@ -15,6 +15,7 @@ export async function runMigrations(sqlite: Client): Promise<void> {
       expense_housing  REAL    NOT NULL DEFAULT 0,
       expense_living   REAL    NOT NULL DEFAULT 0,
       expense_emergency REAL   NOT NULL DEFAULT 0,
+      plan_start_date  TEXT,
       updated_at       TEXT    NOT NULL
     );
 
@@ -47,4 +48,12 @@ export async function runMigrations(sqlite: Client): Promise<void> {
       remaining_balance     REAL    NOT NULL
     );
   `);
+
+  // Add plan_start_date to any existing DB created before this migration.
+  // ALTER TABLE ADD COLUMN on SQLite throws if the column already exists — safe to ignore.
+  try {
+    await sqlite.execute('ALTER TABLE budget_config ADD COLUMN plan_start_date TEXT');
+  } catch {
+    // column already exists
+  }
 }

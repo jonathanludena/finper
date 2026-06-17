@@ -10,6 +10,7 @@ export interface BudgetData {
   expenseHousing: number;
   expenseLiving: number;
   expenseEmergency: number;
+  planStartDate?: string;
   updatedAt: string;
   shockFund: number;
   debts: DebtData[];
@@ -75,7 +76,7 @@ export const api = {
   getBudget: (): Promise<BudgetData> =>
     fetch(`${BASE}/budget`).then((r) => json<BudgetData>(r)),
 
-  updateBudget: (body: Partial<Omit<BudgetData, 'id' | 'updatedAt' | 'shockFund' | 'debts'>>): Promise<BudgetData> =>
+  updateBudget: (body: Partial<Omit<BudgetData, 'id' | 'updatedAt' | 'shockFund' | 'debts'>> & { planStartDate?: string }): Promise<BudgetData> =>
     fetch(`${BASE}/budget`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },

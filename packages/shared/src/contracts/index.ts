@@ -16,6 +16,8 @@ export interface BudgetConfig {
   expenseHousing: number;
   expenseLiving: number;
   expenseEmergency: number;
+  /** "YYYY-MM" — first month of the debt repayment plan */
+  planStartDate?: string;
 }
 
 export type SimulationStrategy = 'snowball' | 'avalanche';

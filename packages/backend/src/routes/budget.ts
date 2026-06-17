@@ -9,6 +9,7 @@ interface BudgetBody {
   expenseHousing?: number;
   expenseLiving?: number;
   expenseEmergency?: number;
+  planStartDate?: string;
 }
 
 function computeShockFund(row: {
@@ -71,6 +72,7 @@ export async function budgetRoutes(fastify: FastifyInstance): Promise<void> {
       expenseLiving: config.expenseLiving,
       expenseEmergency: config.expenseEmergency,
       updatedAt: config.updatedAt,
+      planStartDate: config.planStartDate ?? undefined,
       shockFund: computeShockFund(config),
       debts: debts.map((d) => ({
         id: d.id,
@@ -101,6 +103,7 @@ export async function budgetRoutes(fastify: FastifyInstance): Promise<void> {
             expenseHousing: { type: 'number', minimum: 0 },
             expenseLiving: { type: 'number', minimum: 0 },
             expenseEmergency: { type: 'number', minimum: 0 },
+            planStartDate: { type: 'string', pattern: '^\\d{4}-(0[1-9]|1[0-2])$' },
           },
         },
       },
@@ -148,6 +151,7 @@ export async function budgetRoutes(fastify: FastifyInstance): Promise<void> {
         expenseHousing: body.expenseHousing ?? current.expenseHousing,
         expenseLiving: body.expenseLiving ?? current.expenseLiving,
         expenseEmergency: body.expenseEmergency ?? current.expenseEmergency,
+        planStartDate: body.planStartDate !== undefined ? body.planStartDate : (current.planStartDate ?? null),
         updatedAt: new Date().toISOString(),
       };
 
@@ -160,6 +164,7 @@ export async function budgetRoutes(fastify: FastifyInstance): Promise<void> {
           expenseHousing: newConfig.expenseHousing,
           expenseLiving: newConfig.expenseLiving,
           expenseEmergency: newConfig.expenseEmergency,
+          planStartDate: newConfig.planStartDate,
           updatedAt: newConfig.updatedAt,
         },
       });
@@ -177,6 +182,7 @@ export async function budgetRoutes(fastify: FastifyInstance): Promise<void> {
         expenseHousing: newConfig.expenseHousing,
         expenseLiving: newConfig.expenseLiving,
         expenseEmergency: newConfig.expenseEmergency,
+        planStartDate: newConfig.planStartDate ?? undefined,
         updatedAt: newConfig.updatedAt,
         shockFund: computeShockFund(newConfig),
         debts: debts.map((d) => ({
