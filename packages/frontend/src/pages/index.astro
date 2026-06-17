@@ -1,0 +1,89 @@
+---
+import BudgetForm from '../components/BudgetForm.astro';
+import DebtTable from '../components/DebtTable.astro';
+import SimulatorControls from '../components/SimulatorControls.astro';
+import ResultsPanel from '../components/ResultsPanel.astro';
+import '../styles/global.css';
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Plan de Libertad Financiera</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  </head>
+  <body class="bg-gray-50 min-h-screen font-sans antialiased">
+
+    <!-- Header -->
+    <header class="bg-gradient-to-r from-blue-700 to-indigo-800 text-white">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div class="flex items-center gap-4">
+          <div class="w-12 h-12 rounded-xl bg-white/20 flex items-center justify-center backdrop-blur-sm">
+            <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-2xl sm:text-3xl font-bold tracking-tight">Plan de Libertad Financiera</h1>
+            <p class="text-blue-200 text-sm mt-0.5">Planifica tu salida de deudas con estrategias Bola de Nieve o Avalancha</p>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main content -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <div class="lg:grid lg:grid-cols-3 lg:gap-8 space-y-6 lg:space-y-0">
+
+        <!-- Left column: Budget form -->
+        <div class="lg:col-span-1">
+          <BudgetForm />
+        </div>
+
+        <!-- Right column: Debts + Simulator + Results -->
+        <div class="lg:col-span-2 space-y-6">
+          <DebtTable />
+          <SimulatorControls />
+          <ResultsPanel />
+        </div>
+      </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="mt-16 border-t border-gray-200 bg-white">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 text-center text-xs text-gray-400">
+        Plan de Libertad Financiera &mdash; Simulador local de amortización
+      </div>
+    </footer>
+
+  </body>
+</html>
+
+<script>
+  // Dynamic imports to keep the initial bundle light
+  import { populateBudgetForm, initBudgetForm } from '../scripts/budget.js';
+  import { populateDebtTable, initDebtTable } from '../scripts/debts.js';
+  import { initSimulator, loadLatestSimulation } from '../scripts/simulate.js';
+
+  async function init() {
+    // Wire up interactive controls first so handlers are ready
+    initBudgetForm();
+    initDebtTable();
+    initSimulator();
+
+    // Fetch initial data in parallel
+    const [budgetRes] = await Promise.allSettled([
+      fetch('http://localhost:3000/api/budget').then((r) => r.json()),
+      loadLatestSimulation(),
+    ]);
+
+    if (budgetRes.status === 'fulfilled' && budgetRes.value) {
+      populateBudgetForm(budgetRes.value);
+      populateDebtTable(budgetRes.value.debts ?? []);
+    }
+  }
+
+  init().catch(console.error);
+</script>
