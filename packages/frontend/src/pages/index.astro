@@ -75,7 +75,7 @@ import '../styles/global.css';
     initPlanStartDate(setPlanStartDate);
 
     const [budgetRes] = await Promise.allSettled([
-      fetch('http://localhost:3000/api/budget').then((r) => r.json()),
+      fetch(`${import.meta.env.PUBLIC_API_URL ?? 'http://localhost:3000'}/api/budget`).then((r) => r.json()),
       loadLatestSimulation(),
     ]);
 

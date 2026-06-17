@@ -1,4 +1,4 @@
-const BASE = 'http://localhost:3000/api';
+const BASE = `${import.meta.env.PUBLIC_API_URL ?? 'http://localhost:3000'}/api`;
 
 // ---- Response shapes (mirroring backend camelCase output) ----
 
