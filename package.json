@@ -1,0 +1,16 @@
+{
+  "name": "finper",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "concurrently -n fe,be \"npm -w packages/frontend run dev\" \"npm -w packages/backend run dev\"",
+    "build": "npm -w packages/shared run build && npm -w packages/backend run build && npm -w packages/frontend run build",
+    "test": "npm -w packages/shared run test && npm -w packages/backend run test"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  }
+}
