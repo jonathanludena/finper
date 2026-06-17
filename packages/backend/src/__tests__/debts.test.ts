@@ -125,4 +125,19 @@ describe('DELETE /api/debts/:id', () => {
     const res = await app.inject({ method: 'DELETE', url: '/api/debts/99999' });
     expect(res.statusCode).toBe(404);
   });
+
+  it('returns 404 when re-deleting the same id after it was already deleted', async () => {
+    const created = await app.inject({
+      method: 'POST',
+      url: '/api/debts',
+      payload: { name: 'Gone Debt', balance: 500, annualRate: 10, minimumPayment: 25 },
+    });
+    const id = created.json().id;
+
+    const first = await app.inject({ method: 'DELETE', url: `/api/debts/${id}` });
+    expect(first.statusCode).toBe(204);
+
+    const second = await app.inject({ method: 'DELETE', url: `/api/debts/${id}` });
+    expect(second.statusCode).toBe(404);
+  });
 });

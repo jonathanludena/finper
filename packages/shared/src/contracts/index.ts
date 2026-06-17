@@ -60,13 +60,15 @@ export interface SimulationInput {
 
 export type Strategy = SimulationStrategy;
 
-export interface BudgetResponse {
-  budget: BudgetConfig & { id: number; updatedAt: string };
+/** Flat shape returned by GET /api/budget and PUT /api/budget */
+export interface BudgetResponse extends BudgetConfig {
+  id: number;
+  updatedAt: string;
   shockFund: number;
   debts: Debt[];
 }
 
-export type UpdateBudgetBody = BudgetConfig;
+export type UpdateBudgetBody = Partial<BudgetConfig>;
 
 export type CreateDebtBody = Omit<Debt, 'id' | 'displayOrder'> & {
   displayOrder?: number;
