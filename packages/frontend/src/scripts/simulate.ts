@@ -1,9 +1,48 @@
 import { api } from '../lib/apiClient.js';
 import type { SimulationData, ApiErrorData } from '../lib/apiClient.js';
 import { renderDebtChart } from './chart.js';
+import { formatAmount } from './format.js';
 
 function fmt(n: number): string {
-  return `$${n.toLocaleString('es-EC', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  return `$${formatAmount(n)}`;
+}
+
+const ROW_COLORS = [
+  'text-indigo-600',
+  'text-emerald-600',
+  'text-violet-600',
+  'text-amber-600',
+  'text-rose-600',
+  'text-sky-600',
+];
+
+/** Parse "Pay $X to Name, Pay $Y to Other" into styled HTML. */
+function renderActionLabel(label: string): string {
+  const entries: Array<{ name: string; amount: number }> = [];
+  const re = /Pay \$([0-9.]+) to (.+?)(?=,\s*Pay |$)/g;
+  let m: RegExpExecArray | null;
+  while ((m = re.exec(label)) !== null) {
+    entries.push({ amount: parseFloat(m[1]), name: m[2].trim() });
+  }
+
+  if (entries.length === 0) return label;
+
+  if (entries.length === 1) {
+    const color = ROW_COLORS[0];
+    return `<span class="text-gray-600">${entries[0].name}</span>&nbsp;<span class="font-semibold ${color} tabular-nums">${fmt(entries[0].amount)}</span>`;
+  }
+
+  const items = entries
+    .map(({ name, amount }, i) => {
+      const color = ROW_COLORS[i % ROW_COLORS.length];
+      return `<li class="flex items-center justify-between gap-3">
+        <span class="text-gray-600 text-xs">${name}</span>
+        <span class="font-semibold ${color} tabular-nums text-xs whitespace-nowrap">${fmt(amount)}</span>
+      </li>`;
+    })
+    .join('');
+
+  return `<ul class="space-y-0.5 min-w-[160px]">${items}</ul>`;
 }
 
 function showResults(data: SimulationData): void {
@@ -32,10 +71,10 @@ function showResults(data: SimulationData): void {
     const tr = document.createElement('tr');
     tr.className = 'border-b border-gray-50 hover:bg-gray-50 text-sm';
     tr.innerHTML = `
-      <td class="px-4 py-2 text-gray-600">${month.monthNumber}</td>
-      <td class="px-4 py-2 text-gray-700">${month.actionLabel}</td>
-      <td class="px-4 py-2 text-right text-indigo-700 font-medium">${fmt(month.totalPaid)}</td>
-      <td class="px-4 py-2 text-right text-gray-600">${fmt(month.remainingBalance)}</td>
+      <td class="px-4 py-2 text-gray-600 text-center">${month.monthNumber}</td>
+      <td class="px-4 py-2">${renderActionLabel(month.actionLabel)}</td>
+      <td class="px-4 py-2 text-right text-indigo-700 font-medium tabular-nums">${fmt(month.totalPaid)}</td>
+      <td class="px-4 py-2 text-right text-gray-600 tabular-nums">${fmt(month.remainingBalance)}</td>
     `;
     tbody.appendChild(tr);
   }
