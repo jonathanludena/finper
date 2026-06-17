@@ -1,0 +1,37 @@
+---
+// SimulatorControls — Strategy selector + calculate button
+---
+
+<div class="bg-white rounded-xl p-6 shadow-sm border border-gray-100">
+  <h2 class="text-lg font-semibold text-gray-800 mb-1">Simulador de Amortización</h2>
+  <p class="text-xs text-gray-400 mb-5">Elige una estrategia y calcula tu plan para salir de deudas.</p>
+
+  <div class="flex flex-col sm:flex-row items-start sm:items-end gap-4">
+    <div class="flex-1">
+      <label for="strategy-select" class="block text-xs font-medium text-gray-500 uppercase tracking-wide mb-1">
+        Estrategia
+      </label>
+      <select
+        id="strategy-select"
+        class="w-full text-sm border border-gray-200 rounded-lg py-2.5 px-3 focus:outline-none focus:ring-2 focus:ring-green-300 focus:border-green-400 transition bg-white text-gray-700"
+      >
+        <option value="snowball">Bola de Nieve — Menor saldo primero</option>
+        <option value="avalanche">Avalancha — Mayor tasa primero</option>
+      </select>
+    </div>
+
+    <button
+      id="simulate-btn"
+      type="button"
+      class="w-full sm:w-auto bg-green-600 hover:bg-green-700 disabled:opacity-50 text-white text-sm font-semibold py-2.5 px-6 rounded-lg transition-colors whitespace-nowrap"
+    >
+      Calcular Plan de Amortización
+    </button>
+  </div>
+
+  <!-- Inline error display -->
+  <div
+    id="simulate-error"
+    class="hidden mt-4 p-3 bg-red-50 border border-red-200 rounded-lg text-sm text-red-700"
+  ></div>
+</div>
