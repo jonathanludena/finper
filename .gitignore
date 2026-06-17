@@ -5,3 +5,6 @@ dist/
 *.sqlite
 .astro/
 .DS_Store
+package-lock.json
+*.tsbuildinfo
+.atl/
