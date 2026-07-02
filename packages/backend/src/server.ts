@@ -1,5 +1,7 @@
-import 'dotenv/config';
 import { buildApp } from './app.js';
+import { loadRootEnv } from './db/database-url.js';
+
+loadRootEnv();
 
 const PORT = parseInt(process.env.PORT ?? '3000', 10);
 

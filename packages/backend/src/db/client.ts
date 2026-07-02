@@ -1,8 +1,11 @@
 import { createClient } from '@libsql/client';
 import { drizzle } from 'drizzle-orm/libsql';
+import { loadRootEnv, resolveDatabaseUrl } from './database-url.js';
 import * as schema from './schema.js';
 
-const url = process.env.DATABASE_URL ?? 'file:./dev.db';
+loadRootEnv();
+
+const url = resolveDatabaseUrl();
 
 export const sqlite = createClient({ url });
 export const db = drizzle(sqlite, { schema });
